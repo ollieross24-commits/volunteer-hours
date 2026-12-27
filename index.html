@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Volunteer hours</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1>Volunteer hours</h1>
+    <nav aria-label="Main">
+      <button type="button" data-view="log" aria-current="page">Log</button>
+      <button type="button" data-view="sign">Sign off</button>
+      <button type="button" data-view="record">Record</button>
+      <button type="button" data-view="backup">Backup</button>
+    </nav>
+  </header>
+
+  <main>
+    <noscript><p>This app needs JavaScript turned on.</p></noscript>
+
+    <div id="damaged" class="card alert" role="alert" hidden>
+      <h2>Saved data could not be read</h2>
+      <p id="damaged-why"></p>
+      <p>It has not been changed. Download a copy first. To start again, restore a good backup on the Backup page.</p>
+      <button type="button" id="save-backup-damaged">Download the saved data</button>
+    </div>
+
+    <section id="view-log" class="view">
+      <h2 tabindex="-1" id="log-heading">Log hours</h2>
+      <form id="log-form" novalidate>
+        <label for="date">Date</label>
+        <input id="date" type="date" min="2000-01-01" aria-describedby="date-error" required>
+        <p id="date-error" class="field-error" hidden></p>
+
+        <label for="org">Organization</label>
+        <input id="org" list="orgs" autocomplete="off" maxlength="100" aria-describedby="org-error" required>
+        <datalist id="orgs"></datalist>
+        <p id="org-error" class="field-error" hidden></p>
+
+        <label for="task">What you did</label>
+        <textarea id="task" rows="2" maxlength="300" aria-describedby="task-error" required></textarea>
+        <p id="task-error" class="field-error" hidden></p>
+
+        <div class="pair">
+          <div>
+            <label for="hours">Hours</label>
+            <input id="hours" inputmode="numeric" autocomplete="off" aria-describedby="hours-error">
+          </div>
+          <div>
+            <label for="minutes">Minutes</label>
+            <input id="minutes" inputmode="numeric" autocomplete="off" aria-describedby="minutes-error">
+          </div>
+        </div>
+        <p id="hours-error" class="field-error" hidden></p>
+        <p id="minutes-error" class="field-error" hidden></p>
+
+        <p id="edit-warning" class="warning" hidden></p>
+        <button type="submit" id="log-save" class="primary">Add entry</button>
+        <button type="button" id="cancel-edit" hidden>Cancel edit</button>
+      </form>
+
+      <div class="card totals">
+        <p>Total: <strong id="total"></strong></p>
+        <p>Signed: <strong id="signed"></strong></p>
+        <div id="goal-box" hidden>
+          <p id="goal-text"></p>
+          <progress id="goal-bar" aria-labelledby="goal-text"></progress>
+        </div>
+      </div>
+
+      <div id="sample" class="card" hidden>
+        <p>No hours yet. To try the app, fill it with made-up people and places.</p>
+        <button type="button" id="load-sample">Load sample data</button>
+      </div>
+      <ul id="entry-list" class="list" aria-label="Your entries, newest first"></ul>
+    </section>
+
+    <section id="view-sign" class="view" hidden>
+      <h2 tabindex="-1">Supervisor sign-off</h2>
+      <p class="warning">Student: now hand this device to your supervisor.</p>
+      <p id="sign-empty"></p>
+      <form id="sign-form" novalidate>
+        <label for="sign-org">Sign off for which organization?</label>
+        <select id="sign-org"></select>
+
+        <fieldset id="sign-entries" tabindex="-1" aria-describedby="sign-entries-error">
+          <legend>Entries to sign. Untick any that are not correct.</legend>
+          <ul id="sign-list" class="list"></ul>
+        </fieldset>
+        <p id="sign-entries-error" class="field-error" hidden></p>
+        <p>Ticked time: <strong id="sign-total" aria-live="polite"></strong></p>
+
+        <label for="signer-name">Supervisor’s full name</label>
+        <input id="signer-name" autocomplete="off" maxlength="100" aria-describedby="signer-name-error" required>
+        <p id="signer-name-error" class="field-error" hidden></p>
+
+        <label for="signer-role">Supervisor’s role</label>
+        <input id="signer-role" autocomplete="off" maxlength="100" aria-describedby="signer-role-error" required>
+        <p id="signer-role-error" class="field-error" hidden></p>
+
+        <p class="label" id="pad-label">Signature drawing <span class="hint">(optional; your typed name is enough)</span></p>
+        <canvas id="pad" width="600" height="200" role="img" aria-labelledby="pad-label"></canvas>
+        <button type="button" id="pad-clear">Clear drawing</button>
+
+        <label class="check"><input type="checkbox" id="confirm-hours" aria-describedby="confirm-hours-error"> I supervised this work and these hours are correct</label>
+        <p id="confirm-hours-error" class="field-error" hidden></p>
+
+        <button type="submit" class="primary">Sign off</button>
+      </form>
+    </section>
+
+    <section id="view-record" class="view" hidden>
+      <h2 tabindex="-1">Record</h2>
+      <form id="student-form" novalidate>
+        <label for="student-name">Student’s name</label>
+        <input id="student-name" autocomplete="off" maxlength="100" aria-describedby="student-name-error">
+        <p id="student-name-error" class="field-error" hidden></p>
+        <label for="goal">Goal in hours <span class="hint">(optional)</span></label>
+        <input id="goal" inputmode="numeric" autocomplete="off" aria-describedby="goal-error">
+        <p id="goal-error" class="field-error" hidden></p>
+        <button type="submit">Save name and goal</button>
+      </form>
+      <button type="button" id="print" class="primary wide">Print record</button>
+      <article id="record" aria-label="Printable record"></article>
+    </section>
+
+    <section id="view-backup" class="view" hidden>
+      <h2 tabindex="-1">Backup</h2>
+      <p>Your record is kept only in this browser on this device. Save a backup often. The file holds names and signatures, so keep it private.</p>
+      <button type="button" id="save-backup" class="primary">Save backup file</button>
+      <label for="restore">Restore from backup</label>
+      <input type="file" id="restore" accept=".json,application/json">
+      <div id="confirm" class="card alert" hidden>
+        <p id="confirm-text"></p>
+        <div class="row">
+          <button type="button" id="confirm-yes" class="primary">Yes, replace it</button>
+          <button type="button" id="confirm-no">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="status" class="empty">
+      <p id="status-text" role="status" aria-live="polite"></p>
+      <button type="button" id="undo" hidden>Undo</button>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+playwright-report/
+.env*
+# app backups hold real names, hours and signatures
+volunteer-hours-backup-*.json
+volunteer-hours-damaged-data*.txt

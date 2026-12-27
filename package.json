@@ -1,0 +1,17 @@
+{
+  "name": "volunteer-hours",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline volunteer hours record with in-person sign-off",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node test/serve.mjs",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test --trace off",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
